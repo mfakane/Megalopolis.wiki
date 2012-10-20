@@ -2,85 +2,124 @@ Megalopolis API
 ===============
 
 Megalopolis は JSON を使用した入出力 API を持つ。
-使用する文字コードは UTF-8。
 
-用語
+1. [用語](#glossary)
+	1. [作品](#glossary-thread)
+	2. [作品集](#glossary-subject)
+	3. [コメント](#glossary-comment)
+	4. [評価](#glossary-evaluation)
+	5. [コメント付き評価](#glossary-evaluationComment)
+	6. [編集キー](#glossary-editPassword)
+	7. [削除キー](#glossary-deletePassword)
+	8. [投稿キー](#glossary-postPassword)
+2. [利用に関する注意点](#notes)
+	1. [文字コード](#notes-encoding)
+	2. [URL の形式と検出](#notes-encoding)
+	3. [パラメータの形式](#notes-params)
+	4. [Referer](#notes-referer)
+	5. [BBQ](#notes-bbq)
+	6. [ホスト規制](#notes-deny)
+	7. [gzip 転送](#notes-gzip)
+	8. [レスポンスの形式](#notes-content)
+3. [エンドポイント](#endpoints)
+	1. [/config.json](#endpoints-config)
+	2. [/\*.json](#endpoints-_)
+	3. [/\*/\**.json](#endpoints-_-__)
+	4. [/\*/\**/evaluate.json](#endpoints-_-__-evaluate)
+	5. [/\*/\**/comment.json](#endpoints-_-__-comment)
+	6. [/\*/\**/unevaluate.json](#endpoints-_-__-unevaluate)
+	7. [/\*/\**/uncomment.json](#endpoints-_-__-uncomment)
+	8. [/tag/\*/\*\*.json](#endpoints-tag-_-__)
+	9. [/author/\*/\*\*.json](#endpoints-author-_-__)
+	10. [/search.json](#endpoints-search)
+4. [エンティティ](#entities)
+	1. [Error](#entities-error)
+	2. [ErrorCollection](#entities-error)
+	3. [Entry](#entities-entry)
+	4. [EntryList](#entities-entryList)
+	5. [Comment](#entities-comment)
+
+用語 <a id="glossary"/>
 ----
 
-### 作品
+### 作品 <a id="glossary-thread"/>
 
 投稿される単位。
 
-### 作品集
+### 作品集 <a id="glossary-subject"/>
 
 作品のまとまり。一定数の作品が投稿されると新しい作品集が作成される。
 古い作品集から作品が削除されても作品が所属する作品集番号は変動しない。
 
-### コメント
+### コメント <a id="glossary-comment"/>
 
 作品に対して閲覧者が可能なレスポンスの一つ。
 
-### 評価
+### 評価 <a id="glossary-evaluation"/>
 
 作品に対して閲覧者が可能なレスポンスの一つ。作品に点数を付ける。
 
-### コメント付き評価
+### コメント付き評価 <a id="glossary-evaluationComment"/>
 
 点数が無評価ではないコメント。
 
-### 編集キー
+### 編集キー <a id="glossary-editPassword"/>
 
 作品投稿時に入力可能な任意のパスワード文字列。作品の編集や削除に使用する。
 
-### 削除キー
+### 削除キー <a id="glossary-deletePassword"/>
 
 コメント時に入力可能な任意のパスワード文字列。コメントの削除に使用する。
 
-### 投稿キー
+### 投稿キー <a id="glossary-postPassword"/>
 
 作品投稿時や評価時、コメント時に求められる、管理者により指定された文字列。
 
-利用に関する注意点
+利用に関する注意点 <a id="notes"/>
 ------------------
 
-### URL の形式と検出
+### 文字コード <a id="notes-encoding"/>
+
+特に指定がない場合、UTF-8 を使用する。
+
+### URL の形式と検出 <a id="notes-url"/>
 
 Megalopolis は設置されている場所の設定により URL 形式が変化する。
 mod_rewrite がサポートされている場合直接アクセスが可能だが、それ以外の場合は
 /index.php の後にアドレスを付加する PATH_INFO 形式が用いられる。判別にはまず
-/config.json へのアクセスを試みて、404 ならば /index.php/config.json への
+[/config.json](#endpoints-config) へのアクセスを試みて、404 ならば /index.php[/config.json](#endpoints-config) への
 アクセスするなどが良いと思われる。
 
 mod_rewrite の場合であっても PATH_INFO 形式を拒否するものではないので、
 常に /index.php を先頭に付加しても良い。
 
-### パラメータの形式
+### パラメータの形式 <a id="notes-params"/>
 
 エンドポイントはパラメータを要求することがある。
 メソッド GET の場合はクエリストリング、
 POST の場合は ``application/x-www-form-urlencoded`` を使用して送信する。
 
-### Referer
+### Referer <a id="notes-referer"/>
 
 POST 時、Referer は Megalopolis の設置されている URL 以下を示すべきであり、
 そうでない場合 ``不正な送信元です`` という本文を含む Error がステータスコード
 403 で返される。
 
-### BBQ
+### BBQ <a id="notes-bbq"/>
 
 BBQ による公開プロキシ規制に該当した場合、  
 閲覧規制の場合 ``公開プロキシを使用した閲覧は規制されています``  
 送信規制の場合 ``公開プロキシを使用した送信は規制されています``  
 の本文を含む Error がステータスコード 403 で返される。
 
-### ホスト規制
+### ホスト規制 <a id="notes-deny"/>
 
 設定による規制ホストに該当した場合、  
 閲覧規制の場合 ``あなたのホストからの閲覧は規制されています``  
 送信規制の場合 ``あなたのホストからの送信は規制されています``  
 の本文を含む Error がステータスコード 403 で返される。
 
-### gzip 転送
+### gzip 転送 <a id="notes-gzip"/>
 
 リクエストに Accept-Encoding: gzip を付加することにより、gzip 圧縮されたレスポン
 スを取得できる。設定や場面によっては圧縮されない場合があるため、クライアントは
@@ -91,17 +130,17 @@ BBQ による公開プロキシ規制に該当した場合、
   * 追加されました。以前は Accept-Encoding に gzip があっても圧縮が使用されるこ
   とはありませんでした。
 
-### レスポンスの形式
+### レスポンスの形式 <a id="notes-content"/>
 
 通常は application/json でレスポンスが返されるが、エンドポイントの不存在や
 バージョンの違いなどによって一部のエラーなどは text/html で HTML 文書が返される
 場合がある。レスポンスの Content-Type は常に確認し、認識できない箇所で
 application/json 以外が返された場合はエラーとして扱うのが良いと思われる。
 
-エンドポイント
+エンドポイント <a id="endpoints"/>
 --------------
 
-### /config.json
+### /config.json <a id="endpoints-config"/>
 
 設定情報を取得する。
 指定できるパラメータはない。
@@ -210,7 +249,7 @@ interface Configuration
 * **r7**
   * configuration.borderEnabled が追加されました。
 
-### /*.json
+### /\*.json <a id="endpoints-_"/>
 
 作品集を取得する。
 
@@ -233,7 +272,7 @@ interface Subject
 
 存在しない作品集番号が指定された場合ステータスコード 404 を返す。
 
-### /\*/\*\*.json
+### /\*/\*\*.json <a id="endpoints-_-__"/>
 
 作品を取得する。
 
@@ -281,14 +320,14 @@ body または afterword は禁止タグの置き換えやページ分割など�
 また改行文字も改行タグに変換されていないため、HTML 出力への利用には適切な変換処理を要する。
 formattedBody および formattedAfterword は禁止タグの置き換えや改行文字の変換もされているので、通常はこちらを利用すると良い。
 
-存在しない作品番号が指定された場合ステータスコード 404 で Error を返す。
+存在しない作品番号が指定された場合ステータスコード 404 で [Error](#entities-error) を返す。
 設定により閲覧が不可能な場合、作品の存在に関わらずステータスコード 403 を返す。
 
 * **r17**
   * formattedBody が追加されました。
   * formattedAfterword が追加されました。
 
-### /\*/\*\*/evaluate.json
+### /\*/\*\*/evaluate.json <a id="endpoints-_-__-evaluate"/>
 
 作品を評価する。
 
@@ -297,7 +336,7 @@ formattedBody および formattedAfterword は禁止タグの置き換えや改�
 メソッド POST にて以下のパラメータを要求する。
 
 * **point**
-  点数。/config.json の configuration.pointMap より選択可能な値でなければならず、
+  点数。[/config.json](#endpoints-config) の configuration.pointMap より選択可能な値でなければならず、
   それ以外の場合エラーとなる。
 * **postPassword**
   投稿キー。投稿キーが存在しない場合不要である。
@@ -322,10 +361,10 @@ interface EvaluationResponse
 評価識別番号は他のレスポンスからは取得できず、主にその場での評価の取り消しに使用
 することを想定している。
 
-作品が存在しない場合、ステータスコード 404 で Error を返す。
-送信内容に不備がある場合、ステータスコード 400 で ErrorCollection を返す。
+作品が存在しない場合、ステータスコード 404 で [Error](#entities-error) を返す。
+送信内容に不備がある場合、ステータスコード 400 で [ErrorCollection](#entities-error) を返す。
 
-### /\*/\*\*/comment.json
+### /\*/\*\*/comment.json <a id="endpoints-_-__-comment"/>
 
 作品にコメントまたはコメント付き評価をする。
 
@@ -340,7 +379,7 @@ interface EvaluationResponse
 * **body**
   本文。
 * **point**
-  点数。/config.json の configuration.commentPointMap より選択可能な値でなければ
+  点数。[/config.json](#endpoints-config) の configuration.commentPointMap より選択可能な値でなければ
   ならず、それと 0 以外の場合エラーとなる。0 の場合、無評価となる。
 * **password**
   削除キー。
@@ -361,10 +400,10 @@ interface CommentResult extends Comment
 }
 ```
 
-作品が存在しない場合、ステータスコード 404 で Error を返す。
-送信内容に不備がある場合、ステータスコード 400 で ErrorCollection を返す。
+作品が存在しない場合、ステータスコード 404 で [Error](#entities-error) を返す。
+送信内容に不備がある場合、ステータスコード 400 で [ErrorCollection](#entities-error) を返す。
 
-### /\*/\*\*/unevaluate.json
+### /\*/\*\*/unevaluate.json <a id="endpoints-_-__-unevaluate"/>
 
 評価を削除する。
 
@@ -379,10 +418,10 @@ interface CommentResult extends Comment
 
 パスワードは要求しないが、評価と同一の送信元からしか削除できない。
 
-作品や評価が存在しない場合、ステータスコード 404 で Error を返す。
-指定された評価と送信元が一致しない場合、ステータスコード 403 で Error を返す。
+作品や評価が存在しない場合、ステータスコード 404 で [Error](#entities-error) を返す。
+指定された評価と送信元が一致しない場合、ステータスコード 403 で [Error](#entities-error) を返す。
 
-### /\*/\*\*/uncomment.json
+### /\*/\*\*/uncomment.json <a id="endpoints-_-__-uncomment"/>
 
 コメントまたはコメント付き評価を削除する。
 
@@ -397,14 +436,14 @@ interface CommentResult extends Comment
 
 ステータスコード 200 で null が得られる。
 
-作品や評価が存在しない場合、ステータスコード 404 で Error を返す。
-認証に失敗した場合、ステータスコード 401 で Error を返す。
+作品や評価が存在しない場合、ステータスコード 404 で [Error](#entities-error) を返す。
+認証に失敗した場合、ステータスコード 401 で [Error](#entities-error) を返す。
 
 * **r33**
-  * 認証失敗の際にステータスコード 401 で Error を返すようになりました。
+  * 認証失敗の際にステータスコード 401 で [Error](#entities-error) を返すようになりました。
   以前はステータスコード 200 で text/html 文書を返していました。
 
-### /tag/\*/\*\*.json
+### /tag/\*/\*\*.json <a id="endpoints-tag-_-__"/>
 
 分類タグ別の作品一覧を取得する。
 
@@ -417,14 +456,14 @@ interface CommentResult extends Comment
 
 数字のみの分類タグや、/ 区切りの日付の分類タグなどがあった場合当てはまる。
 
-ステータスコード 200 で EntryList 形式のレスポンスが得られる。
+ステータスコード 200 で [EntryList](#entities-entryList) 形式のレスポンスが得られる。
 
 指定された分類タグがつけられた作品がない場合、ステータスコードは変わらないが、
 空の一覧が得られる。
 
 設定により作品の閲覧が不可能な場合、ステータスコード 403 を返す。
 
-### /author/\*/\*\*.json
+### /author/\*/\*\*.json <a id="endpoints-author-_-__"/>
 
 作者別の作品一覧を取得する。
 
@@ -435,14 +474,14 @@ interface CommentResult extends Comment
 省略可能であるが、作者名を / で分割した最後の要素が数字のみで構成される場合、
 曖昧性の排除のためページ番号を省略するべきではない。
 
-ステータスコード 200 で EntryList 形式のレスポンスが得られる。
+ステータスコード 200 で [EntryList](#entities-entryList) 形式のレスポンスが得られる。
 
 指定された作者による作品がない場合、ステータスコードは変わらないが、
 空の一覧が得られる。
 
 設定により作品の閲覧や作者の表示が不可能な場合、ステータスコード 403 を返す。
 
-### /search.json
+### /search.json <a id="endpoints-search"/>
 
 作品の検索結果を取得する。
 
@@ -472,7 +511,7 @@ interface CommentResult extends Comment
 * **dateTimeEnd**
   投稿日時の上限。yyyy-MM-dd 形式の文字列。
 
-ステータスコード 200 で EntryList 形式のレスポンスが得られる。
+ステータスコード 200 で [EntryList](#entities-entryList) 形式のレスポンスが得られる。
 各種検索文字列は検索ワードの先頭に - をつけることで結果から除外する NOT 検索が
 使用可能である。
 
@@ -483,12 +522,12 @@ interface CommentResult extends Comment
 * **r6**
   * 追加されました。以前は text/html 文書を返していました。
 
-エンティティ
+エンティティ <a id="entities"/>
 ------------
 
 頻繁に使用される連想配列の形式。
 
-### Error
+### Error <a id="entities-error"/>
 
 何らかの原因により指定されたリソースを取得できなかったり、指定された操作を完了
 できなかったとき等に返されるオブジェクト。大抵の場合、HTTP エラーコードとともに
@@ -502,7 +541,7 @@ interface Error
 }
 ```
 
-### ErrorCollection
+### ErrorCollection <a id="entities-errorCollection"/>
 
 送信内容に対するエラーなど、複数のメッセージを含むことがある場合に使用される。
 
@@ -514,7 +553,7 @@ interface ErrorCollection
 }
 ```
 
-### Entry
+### Entry <a id="entities-entry"/>
 
 作品情報を表すオブジェクト。
 
@@ -569,7 +608,7 @@ commentedEvaluationCount = commentCount - (responseCount - evaluationCount);
 * **r30**
   * tags が追加されました。
 
-### EntryList
+### EntryList <a id="entities-entryList"/>
 
 ページ数を持つ、作品一覧を表すオブジェクト。
 
@@ -585,7 +624,7 @@ interface EntryList
 }
 ```
 
-### Comment
+### Comment <a id="entities-comment"/>
 
 コメントを表すオブジェクト。
 
