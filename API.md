@@ -251,7 +251,7 @@ interface Configuration
 
 ### /\*.json <a id="endpoints-_"/>
 
-作品集を取得する。
+[作品集](#glossary-subject)を取得する。
 
 \* は作品集番号である。例えば、/5.json であれば作品集 5 を取得する。
 /0.json または /.json で最新の作品集を取得できる。
@@ -274,7 +274,7 @@ interface Subject
 
 ### /\*/\*\*.json <a id="endpoints-_-__"/>
 
-作品を取得する。
+[作品](#glossary-thread)を取得する。
 
 \* は作品集番号である。\*\* は作品番号である。
 
@@ -329,7 +329,7 @@ formattedBody および formattedAfterword は禁止タグの置き換えや改�
 
 ### /\*/\*\*/evaluate.json <a id="endpoints-_-__-evaluate"/>
 
-作品を評価する。
+作品を[評価](#glossary-evaluation)する。
 
 \* は作品集番号である。\*\* は作品番号である。
 
@@ -339,7 +339,7 @@ formattedBody および formattedAfterword は禁止タグの置き換えや改�
   点数。[/config.json](#endpoints-config) の configuration.pointMap より選択可能な値でなければならず、
   それ以外の場合エラーとなる。
 * **postPassword**
-  投稿キー。投稿キーが存在しない場合不要である。
+  [投稿キー](#glossary-postPassword)。投稿キーが存在しない場合不要である。
 
 ステータスコード 200 で以下の形式のレスポンスが得られる。
 
@@ -366,7 +366,7 @@ interface EvaluationResponse
 
 ### /\*/\*\*/comment.json <a id="endpoints-_-__-comment"/>
 
-作品にコメントまたはコメント付き評価をする。
+作品に[コメント](#glossary-comment)または[コメント付き評価](#glossary-evaluationComment)をする。
 
 \* は作品集番号である。\*\* は作品番号である。
 
@@ -382,9 +382,9 @@ interface EvaluationResponse
   点数。[/config.json](#endpoints-config) の configuration.commentPointMap より選択可能な値でなければ
   ならず、それと 0 以外の場合エラーとなる。0 の場合、無評価となる。
 * **password**
-  削除キー。
+  [削除キー](#glossary-deletePassword)。
 * **postPassword**
-  投稿キー。投稿キーが存在しない場合不要である。
+  [投稿キー](#glossary-postPassword)。投稿キーが存在しない場合不要である。
 
 ステータスコード 200 で以下の形式のレスポンスが得られる。
 
@@ -405,7 +405,7 @@ interface CommentResult extends Comment
 
 ### /\*/\*\*/unevaluate.json <a id="endpoints-_-__-unevaluate"/>
 
-評価を削除する。
+[評価](#glossary-evaluation)を削除する。
 
 \* は作品集番号である。\*\* は作品番号である。
 
@@ -423,7 +423,7 @@ interface CommentResult extends Comment
 
 ### /\*/\*\*/uncomment.json <a id="endpoints-_-__-uncomment"/>
 
-コメントまたはコメント付き評価を削除する。
+[コメント](#glossary-comment)または[コメント付き評価](#glossary-evaluationComment)を削除する。
 
 \* は作品集番号である。\*\* は作品番号である。
 
@@ -432,7 +432,7 @@ interface CommentResult extends Comment
 * **id**
   コメント識別番号。
 * **password**
-  コメント時に設定した削除キー。
+  コメント時に設定した[削除キー](#glossary-deletePassword)。
 
 ステータスコード 200 で null が得られる。
 
