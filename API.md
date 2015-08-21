@@ -206,7 +206,7 @@ interface Configuration
 		 * "((points + 25) / ((evals + 1) * 50)) * 10" または "average"。
 		 */
 		rateType: string;
-		/** 作品集の最大作品数。 */
+		/** 更新印表示日数。 */
 		updatePeriod: number;
 		/** 最小本文バイト数。*/
 		minBodySize: number;
