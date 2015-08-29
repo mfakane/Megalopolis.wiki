@@ -336,7 +336,7 @@ formattedBody および formattedAfterword は禁止タグの置き換えや改�
 メソッド POST にて以下のパラメータを要求する。
 
 * **point**
-  点数。[/config.json](#user-content-/config.json) の configuration.pointMap より選択可能な値でなければならず、
+  点数。[/config.json](#user-content-configjson) の configuration.pointMap より選択可能な値でなければならず、
   それ以外の場合エラーとなる。
 * **postPassword**
   [投稿キー](#user-content-投稿キー)。投稿キーが存在しない場合不要である。
@@ -379,7 +379,7 @@ interface EvaluationResponse
 * **body**
   本文。
 * **point**
-  点数。[/config.json](#user-content-/config.json) の configuration.commentPointMap より選択可能な値でなければ
+  点数。[/config.json](#user-content-configjson) の configuration.commentPointMap より選択可能な値でなければ
   ならず、それと 0 以外の場合エラーとなる。0 の場合、無評価となる。
 * **password**
   [削除キー](#user-content-削除キー)。
